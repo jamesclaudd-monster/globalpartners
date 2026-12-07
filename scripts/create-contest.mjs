@@ -1,0 +1,3 @@
+import {randomUUID} from 'node:crypto';import {db,q} from '../lib/db.js';
+const [network,starts,ends]=process.argv.slice(2);if(!['ERC20','BEP20'].includes(network)||!starts||!ends||!Number.isFinite(Date.parse(starts))||!Number.isFinite(Date.parse(ends))||Date.parse(ends)<=Date.parse(starts)){console.error('Usage: npm run contest:create -- ERC20 2026-12-07T15:00:00Z 2026-12-07T16:00:00Z');process.exit(1);}
+try{const id=randomUUID();await q('INSERT INTO contests(id,network,title,starts_at,ends_at) VALUES($1,$2,$3,$4,$5)',[id,network,`${network} Feature Hash Challenge`,starts,ends]);console.log('Created:',id);}finally{await db().end();}

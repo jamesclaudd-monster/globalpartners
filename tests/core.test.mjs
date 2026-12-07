@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {hashPassword,verifyPassword,otp,otpHash,validWallet,token,digest} from '../lib/security.js';import {answer,cases} from '../lib/challenge.js';
+test('scrypt passwords are salted and verified',async()=>{const a=await hashPassword('strong-password'),b=await hashPassword('strong-password');assert.notEqual(a,b);assert.equal(await verifyPassword('strong-password',a),true);assert.equal(await verifyPassword('wrong',a),false);});
+test('OTP is six digits and bound to an account',()=>{process.env.APP_SECRET='a'.repeat(64);const c=otp();assert.match(c,/^\d{6}$/);assert.notEqual(otpHash('a',c),otpHash('b',c));});
+test('public EVM wallet format, not private keys',()=>{assert.equal(validWallet('0x'+'a'.repeat(40)),true);assert.equal(validWallet('0x'+'a'.repeat(64)),false);});
+test('session tokens are random and hashed',()=>{assert.notEqual(token(),token());assert.equal(digest(token()).length,64);});
+test('benchmark normalizes symbols and supplies',()=>{assert.equal(answer({symbol:'eth',decimals:18,supply:'00042'}),answer({symbol:'ETH',decimals:18,supply:'42'}));assert.equal(cases(true).length,5);assert.equal(cases(false).length,2);});
