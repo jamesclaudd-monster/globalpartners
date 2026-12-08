@@ -14,3 +14,20 @@ CREATE TABLE IF NOT EXISTS submissions (id uuid PRIMARY KEY, contest_id uuid NOT
 CREATE INDEX IF NOT EXISTS submissions_rank ON submissions(contest_id,kind,status,passed DESC,runtime_ms,created_at);
 CREATE TABLE IF NOT EXISTS support_messages (id uuid PRIMARY KEY,user_id uuid NOT NULL REFERENCES users(id), subject text NOT NULL, message text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), sent_at timestamptz);
 CREATE TABLE IF NOT EXISTS rate_limits (key text PRIMARY KEY, hits integer NOT NULL, expires_at timestamptz NOT NULL);
+-- Additive migration: preserves every existing account, draft and submission.
+ALTER TABLE contests ADD COLUMN IF NOT EXISTS requirements text;
+ALTER TABLE contests ADD COLUMN IF NOT EXISTS starter_code text;
+ALTER TABLE contests ADD COLUMN IF NOT EXISTS benchmark_input text NOT NULL DEFAULT '';
+ALTER TABLE contests ADD COLUMN IF NOT EXISTS finalized_at timestamptz;
+ALTER TABLE submissions ADD COLUMN IF NOT EXISTS evaluation_mode text NOT NULL DEFAULT 'legacy';
+ALTER TABLE submissions ADD COLUMN IF NOT EXISTS memory_kb integer;
+ALTER TABLE submissions ADD COLUMN IF NOT EXISTS exit_code integer;
+ALTER TABLE submissions ADD COLUMN IF NOT EXISTS review_accuracy integer CHECK(review_accuracy BETWEEN 0 AND 100);
+ALTER TABLE submissions ADD COLUMN IF NOT EXISTS review_speed integer CHECK(review_speed BETWEEN 0 AND 100);
+ALTER TABLE submissions ADD COLUMN IF NOT EXISTS review_memory integer CHECK(review_memory BETWEEN 0 AND 100);
+ALTER TABLE submissions ADD COLUMN IF NOT EXISTS review_quality integer CHECK(review_quality BETWEEN 0 AND 100);
+ALTER TABLE submissions ADD COLUMN IF NOT EXISTS review_notes text;
+ALTER TABLE submissions ADD COLUMN IF NOT EXISTS reviewed_at timestamptz;
+ALTER TABLE submissions ADD COLUMN IF NOT EXISTS reviewed_by uuid REFERENCES users(id);
+ALTER TABLE submissions ADD COLUMN IF NOT EXISTS final_score numeric(5,2) CHECK(final_score BETWEEN 0 AND 100);
+CREATE INDEX IF NOT EXISTS submissions_open_rank ON submissions(contest_id,user_id,final_score DESC,created_at) WHERE evaluation_mode='open' AND kind='submit' AND status='complete';

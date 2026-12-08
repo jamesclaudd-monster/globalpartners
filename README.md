@@ -6,7 +6,7 @@ Windows 11 development, no Docker, WSL, Python runtime or local database needed.
 
 - Install a supported Node.js 22 or 24 LTS release from https://nodejs.org/ (includes npm). Internet access is required for npm and the editor CDN.
 - Create an online PostgreSQL database, e.g. Neon or Supabase. For Supabase, use a direct connection or a session pooler that your network can reach. Use the provider's TLS connection string. Create a dedicated database/role; do not reuse the old local SQLite database or expose the database password to clients. The project does not create a cloud account or pay for hosting.
-- Create/activate the mailbox `contract@globalpartners.business`, or authorize that exact sender in your SMTP provider. Ensure your provider permits that From address, and configure SPF, DKIM and DMARC for deliverability. The support destination is separately `contact@globalpartners.business`.
+- Create/activate the mailbox `contact@globalpartners.business`, or authorize that exact sender in your SMTP provider. Ensure your provider permits that From address, and configure SPF, DKIM and DMARC for deliverability. The support destination is separately `contact@globalpartners.business`.
 - Provision a trusted private or managed Judge0-compatible HTTPS endpoint supporting Python 3, base64 submissions and polling. This is optional for account and draft testing but mandatory for Run/Submit. Disable networking at the judge itself; enforce CPU, memory, wall-time, process, filesystem and output limits at the service, irrespective of user code. Do not use a public demo endpoint for confidential code. Your Windows host never executes participant Python.
 
 ## 2. Set up on Windows 11
@@ -22,9 +22,9 @@ APP_SECRET=REPLACE_WITH_RANDOM_SECRET
 SMTP_HOST=YOUR_PROVIDER_SMTP_HOST
 SMTP_PORT=465
 SMTP_SECURE=true
-SMTP_USER=contract@globalpartners.business
+SMTP_USER=contact@globalpartners.business
 SMTP_PASS=YOUR_MAILBOX_PASSWORD_OR_APP_PASSWORD
-SMTP_FROM=contract@globalpartners.business
+SMTP_FROM=contact@globalpartners.business
 SUPPORT_TO=contact@globalpartners.business
 JUDGE_URL=https://YOUR_PRIVATE_JUDGE_ENDPOINT
 JUDGE_TOKEN=YOUR_JUDGE_TOKEN
