@@ -19,6 +19,8 @@ ALTER TABLE contests ADD COLUMN IF NOT EXISTS requirements text;
 ALTER TABLE contests ADD COLUMN IF NOT EXISTS starter_code text;
 ALTER TABLE contests ADD COLUMN IF NOT EXISTS benchmark_input text NOT NULL DEFAULT '';
 ALTER TABLE contests ADD COLUMN IF NOT EXISTS finalized_at timestamptz;
+-- Room-specific notification, independent of the contest's scoring configuration.
+ALTER TABLE contests ADD COLUMN IF NOT EXISTS notification text NOT NULL DEFAULT 'Only submit your own code. Execution is subject to time and memory limits.';
 ALTER TABLE submissions ADD COLUMN IF NOT EXISTS evaluation_mode text NOT NULL DEFAULT 'legacy';
 ALTER TABLE submissions ADD COLUMN IF NOT EXISTS memory_kb integer;
 ALTER TABLE submissions ADD COLUMN IF NOT EXISTS exit_code integer;
