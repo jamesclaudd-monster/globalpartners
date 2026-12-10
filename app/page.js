@@ -1,4 +1,6 @@
 "use client";
+import {RewardBadge} from "./components/Brand.js";
+import {ActionButton,Surface} from './components/MaterialUI.js';
 import { useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 import { runPython } from "../lib/pyodideRunner.js";
@@ -28,7 +30,7 @@ const utc = (t) => new Date(t).toLocaleString();
 function Modal({ title, children, close }) {
   return (
     <div className="overlay" role="presentation">
-      <section
+      <Surface component="section"
         className="modal"
         role="dialog"
         aria-modal="true"
@@ -37,13 +39,13 @@ function Modal({ title, children, close }) {
         <div className="between">
           <h2>{title}</h2>
           {close && (
-            <button className="ghost" onClick={close} aria-label="Close">
+            <ActionButton className="ghost" onClick={close} aria-label="Close">
               ×
-            </button>
+            </ActionButton>
           )}
         </div>
         {children}
-      </section>
+      </Surface>
     </div>
   );
 }
@@ -371,27 +373,27 @@ export default function Home() {
     <>
       <header>
         <div className="nav">
-          <button
+          <ActionButton
             className="brand"
             onClick={() => go(user ? "dashboard" : "home")}
           >
-            <span className="mark">✦</span> GLOBAL<span>PARTNERS.</span>
-          </button>
+            <img className="gb-logo" src="/brand/wordmark.webp" alt="globalbusiness.work — Ideas without borders" width={529} height={221}/>
+          </ActionButton>
           <nav>
             {user ? (
               <>
-                <button onClick={() => go("dashboard")}>Challenges</button>
-                <button onClick={() => go("support")}>Support</button>
+                <ActionButton onClick={() => go("dashboard")}>Challenges</ActionButton>
+                <ActionButton onClick={() => go("support")}>Support</ActionButton>
                 {user.admin && <a href="/admin">Admin</a>}
                 <span className="navuser">{user.username}</span>
-                <button className="outline" onClick={logout}>
+                <ActionButton className="outline" onClick={logout}>
                   Sign out
-                </button>
+                </ActionButton>
               </>
             ) : (
               <>
                 <a href="mailto:contact@globalpartners.business">Contact</a>
-                <button
+                <ActionButton
                   onClick={() => {
                     setView("auth");
                     setMode("signin");
@@ -399,8 +401,8 @@ export default function Home() {
                   }}
                 >
                   Sign in
-                </button>
-                <button
+                </ActionButton>
+                <ActionButton
                   className="primary"
                   onClick={() => {
                     setView("auth");
@@ -409,13 +411,13 @@ export default function Home() {
                   }}
                 >
                   Join the arena ↗
-                </button>
+                </ActionButton>
               </>
             )}
           </nav>
         </div>
       </header>
-      <main>
+      <main className={`participant-main view-${view}`}>
         {user && (
           <SiteNotifications
             key={user.id}
@@ -426,36 +428,34 @@ export default function Home() {
         {msg && (
           <div className="message" role="status">
             {msg}
-            <button
+            <ActionButton
               className="ghost"
               onClick={() => setMsg("")}
               aria-label="Dismiss"
             >
               ×
-            </button>
+            </ActionButton>
           </div>
         )}
         {!loaded ? (
-          <div className="panel">Loading GlobalPartners…</div>
+          <div className="panel">Loading GlobalBusiness…</div>
         ) : view === "home" ? (
           <>
-            <section className="hero">
+            <Surface component="section" className="hero">
               <div>
                 <div className="eyebrow">
-                  <span className="dot" /> DEVELOPER RESEARCH ARENA
+                  <span className="dot" /> THE INDEPENDENT TALENT ARENA
                 </div>
                 <h1>
-                  Build. Benchmark.
+                  Great work deserves
                   <br />
-                  <em>Engineer what’s next.</em>
+                  <em> a bigger stage.</em>
                 </h1>
                 <p className="lead">
-                  An engineering workspace for synthetic blockchain feature-hash
-                  challenges. Develop Python solutions and compete on
-                  engineering quality, accuracy and performance.
+                  A competition platform for independent talent. Explore challenges, put your skills to work and see how your submission measures up. Current contests use a Python workspace.
                 </p>
                 <div className="actions">
-                  <button
+                  <ActionButton
                     className="primary large"
                     onClick={() => {
                       setView("auth");
@@ -463,8 +463,8 @@ export default function Home() {
                     }}
                   >
                     Create an account ↗
-                  </button>
-                  <button
+                  </ActionButton>
+                  <ActionButton
                     className="outline large"
                     onClick={() => {
                       setView("auth");
@@ -472,51 +472,21 @@ export default function Home() {
                     }}
                   >
                     Sign in
-                  </button>
+                  </ActionButton>
                 </div>
               </div>
-              <div className="heroGraphic">
-                <span>GP / LAB 001</span>
-                <div className="orb">✦</div>
-                <div className="between">
-                  <span>FEATURE EXTRACTION</span>
-                  <span>SHA-256</span>
-                </div>
-                <div className="signal" />
+              <img src="/brand/hero.webp" alt="globalbusiness.work — Connect, Collaborate, Grow" width={448} height={235} style={{display:"block",width:"100%",height:"auto",alignSelf:"center",borderRadius:16}} />
+            </Surface>
+            <section className="discipline-section">
+              <div className="section-intro"><div><div className="eyebrow">THE COMMUNITY</div><h2>Different skills. One ambition.</h2></div><p>Built around the spirit of independent talent. Available challenges are listed in the arena.</p></div>
+              <div className="discipline-grid">
+                {[["01","Engineering","Build and solve.","⌘"],["02","Writing","Find the right words.","Aa"],["03","Design","Make ideas visible.","◈"],["04","Freelance","Bring your craft.","✳"]].map(([n,t,d,g])=><Surface component="article" className="discipline-card" key={n}><div className="discipline-top"><span>{n}</span><span className="discipline-glyph" aria-hidden="true">{g}</span></div><h3>{t}</h3><p>{d}</p></Surface>)}
               </div>
             </section>
-            <div className="strip">
-              PYTHON ✦ &nbsp; BLOCKCHAIN ✦ &nbsp; BENCHMARKS ✦ &nbsp; RESEARCH
-              ENGINEERING ✦
-            </div>
-            <section className="featureGrid">
-              {[
-                [
-                  "01 // NETWORK",
-                  "ERC20",
-                  "Ethereum-format synthetic token records.",
-                ],
-                [
-                  "02 // NETWORK",
-                  "BEP20",
-                  "BNB Smart Chain-format synthetic token records.",
-                ],
-                [
-                  "03 // ENGINEERING",
-                  "Live arena",
-                  "Shared contest clocks, private drafts and username rankings.",
-                ],
-              ].map(([k, t, d]) => (
-                <article className="panel" key={k}>
-                  <div className="eyebrow">{k}</div>
-                  <h2>{t}</h2>
-                  <p>{d}</p>
-                </article>
-              ))}
-            </section>
+            <section className="journey"><div><div className="eyebrow">HOW IT WORKS</div><h2>From challenge to result.</h2></div><div className="journey-steps">{[["01","Choose a challenge"],["02","Create your submission"],["03","See the results"]].map(([n,t])=><div key={n}><span>{n}</span><strong>{t}</strong></div>)}</div></section>
           </>
         ) : view === "auth" ? (
-          <section className="auth panel">
+          <Surface component="section" className="auth panel">
             <div className="eyebrow">ACCOUNT / ACCESS</div>
             <h1>
               {mode === "signup"
@@ -577,16 +547,16 @@ export default function Home() {
                   />
                 </label>
               )}
-              <button className="primary large" disabled={busy}>
+              <ActionButton className="primary large" disabled={busy}>
                 {mode === "signup"
                   ? "Create account"
                   : mode === "verify"
                     ? "Verify email"
                     : "Sign in"}
-              </button>
+              </ActionButton>
             </form>
             <div className="actions">
-              <button
+              <ActionButton
                 className="ghost"
                 onClick={() => {
                   setMode(mode === "signin" ? "signup" : "signin");
@@ -594,28 +564,27 @@ export default function Home() {
                 }}
               >
                 {mode === "signin" ? "Create an account" : "Back to sign in"}
-              </button>
+              </ActionButton>
               {mode === "verify" ? (
-                <button className="ghost" disabled={busy} onClick={resend}>
+                <ActionButton className="ghost" disabled={busy} onClick={resend}>
                   Resend code
-                </button>
+                </ActionButton>
               ) : (
-                <button className="ghost" onClick={() => setMode("verify")}>
+                <ActionButton className="ghost" onClick={() => setMode("verify")}>
                   Verify account
-                </button>
+                </ActionButton>
               )}
             </div>
-          </section>
+          </Surface>
         ) : view === "dashboard" ? (
           <>
-            <div className="sectionHead">
-              <div className="eyebrow">01 // CHALLENGE DIRECTORY</div>
+            <div className="sectionHead dashboard-banner">
+              <div className="eyebrow">YOUR COMPETITION SPACE</div>
               <h1>
-                Developer arena<span className="accent">.</span>
+                Explore challenges<span className="accent">.</span>
               </h1>
               <p>
-                Join a free or paid developer challenge or resume your previous
-                work.
+                Find your next contest or pick up where you left off.
               </p>
             </div>
             <div
@@ -627,13 +596,12 @@ export default function Home() {
               }}
             >
               {contests.length === 0 && (
-                <article className="panel">
-                  <h2>No contests scheduled</h2>
+                <Surface component="article" className="panel">
+                  <div className="empty-symbol" aria-hidden="true">✳</div><h2>No contests scheduled</h2>
                   <p>
-                    An administrator must create a contest before participants
-                    can join.
+                    New challenges will appear here when they are scheduled.
                   </p>
-                </article>
+                </Surface>
               )}
               {contests.map((c) => {
                 const state = c.ended
@@ -649,7 +617,7 @@ export default function Home() {
                   c.max_participants != null &&
                   c.joined_count + c.reserved_count >= c.max_participants;
                 return (
-                  <article
+                  <Surface component="article"
                     className="panel roomCard challengeCard"
                     style={{
                       minHeight: 300,
@@ -660,7 +628,7 @@ export default function Home() {
                     key={c.id}
                   >
                     <div className="between">
-                      <span className="eyebrow">CONTEST / LAB</span>
+                      <span className="eyebrow">CHALLENGE</span>
                       <span
                         className={"pill " + (state === "Open" ? "live" : "")}
                       >
@@ -668,7 +636,8 @@ export default function Home() {
                       </span>
                     </div>
                     <h2>{c.title}</h2>
-                    <p>
+                    <RewardBadge value={c.reward_label}/>
+                    <p className="contest-meta">
                       Starts {utc(c.starts_at)}
                       <br />
                       Ends {utc(c.ends_at)}
@@ -705,7 +674,7 @@ export default function Home() {
                         <span className="pill">Free entry</span>
                       )}
                     </div>
-                    <button
+                    <ActionButton
                       style={{ marginTop: "auto", width: "100%" }}
                       className="primary"
                       disabled={
@@ -726,14 +695,14 @@ export default function Home() {
                             ? "Room full"
                             : "Join challenge"}{" "}
                       ↗
-                    </button>
-                  </article>
+                    </ActionButton>
+                  </Surface>
                 );
               })}
             </div>
           </>
         ) : view === "support" ? (
-          <section className="auth panel">
+          <Surface component="section" className="auth panel">
             <div className="eyebrow">02 // SUPPORT</div>
             <h1>How can we help?</h1>
             <p>
@@ -767,17 +736,17 @@ export default function Home() {
                   }
                 />
               </label>
-              <button className="primary" disabled={busy}>
+              <ActionButton className="primary" disabled={busy}>
                 Send message ↗
-              </button>
+              </ActionButton>
             </form>
-          </section>
+          </Surface>
         ) : view === "room" && info ? (
           <>
             <div className="between roomHead">
               <div>
                 <div className="eyebrow">CONTEST WORKSPACE</div>
-                <h1>{info.contest.title}</h1>
+                <h1>{info.contest.title}</h1><RewardBadge value={info.contest.reward_label}/>
                 <p>
                   {open
                     ? "Shared contest deadline"
@@ -800,7 +769,7 @@ export default function Home() {
             </div>
             <div className="workspace">
               <div>
-                <section className="panel instructions">
+                <Surface component="section" className="panel instructions">
                   <div className="eyebrow">PROBLEM / 01</div>
                   <h2>{info.contest.title}</h2>
                   <p style={{ whiteSpace: "pre-wrap" }}>{info.description}</p>
@@ -810,8 +779,8 @@ export default function Home() {
                     server. The organizer reviews accuracy, speed, memory
                     efficiency and solution quality.
                   </p>
-                </section>
-                <section className="panel editor">
+                </Surface>
+                <Surface component="section" className="panel editor">
                   <div className="between editorbar">
                     <span>solution.py · Python</span>
                     <span className="muted" role="status">
@@ -838,23 +807,23 @@ export default function Home() {
                     }}
                   />
                   <div className="actions editorbar">
-                    <button
+                    <ActionButton
                       className="primary"
                       disabled={!open || busy}
                       onClick={() => judge("run")}
                     >
                       ▶ Run code
-                    </button>
-                    <button
+                    </ActionButton>
+                    <ActionButton
                       className="outline"
                       disabled={!open || busy}
                       onClick={() => judge("submit")}
                     >
                       Submit solution
-                    </button>
-                    <button className="ghost" disabled={!open} onClick={save}>
+                    </ActionButton>
+                    <ActionButton className="ghost" disabled={!open} onClick={save}>
                       Save draft
-                    </button>
+                    </ActionButton>
                   </div>
                   <div className="editorbar">
                     <label>
@@ -871,8 +840,8 @@ export default function Home() {
                       />
                     </label>
                   </div>
-                </section>
-                <section className="panel output">
+                </Surface>
+                <Surface component="section" className="panel output">
                   <div className="eyebrow">EXECUTION OUTPUT</div>
                   {busy ? (
                     <p>Working…</p>
@@ -900,7 +869,7 @@ export default function Home() {
                   ) : (
                     <p className="muted">Run your code to see output here.</p>
                   )}
-                </section>
+                </Surface>
               </div>
               <aside className="panel leaderboard">
                 <div className="eyebrow">
@@ -920,14 +889,14 @@ export default function Home() {
                   </div>
                 ))}
                 {info.finalized && (
-                  <button
+                  <ActionButton
                     className="outline"
                     onClick={() =>
                       setModal({ type: "winner", winner: info.winner })
                     }
                   >
                     View final result
-                  </button>
+                  </ActionButton>
                 )}
                 {info.contest.ended && !info.finalized && (
                   <p className="muted">
@@ -940,7 +909,7 @@ export default function Home() {
         ) : null}
       </main>
       <footer>
-        <span>✦ GLOBALPARTNERS / ENGINEERING LAB</span>
+        <span><img className="gb-logo" src="/brand/wordmark.webp" alt="globalbusiness.work — Ideas without borders" width={529} height={221}/> · Independent talent arena</span>
         <a href="mailto:contact@globalpartners.business">
           contact@globalpartners.business
         </a>
@@ -979,9 +948,9 @@ export default function Home() {
               to participants.
             </label>
             {msg && <p role="alert">{msg}</p>}
-            <button className="primary" disabled={busy}>
+            <ActionButton className="primary" disabled={busy}>
               Continue ↗
-            </button>
+            </ActionButton>
           </form>
         </Modal>
       )}
@@ -1012,9 +981,9 @@ export default function Home() {
             No wallet secrets or personal information should appear in
             submissions.
           </p>
-          <button className="primary" onClick={() => setModal(null)}>
+          <ActionButton className="primary" onClick={() => setModal(null)}>
             Enter workspace ↗
-          </button>
+          </ActionButton>
         </Modal>
       )}
       {modal?.type === "winner" && (
@@ -1031,9 +1000,9 @@ export default function Home() {
           ) : (
             <p>No qualifying reviewed submission was selected.</p>
           )}
-          <button className="primary" onClick={() => setModal(null)}>
+          <ActionButton className="primary" onClick={() => setModal(null)}>
             Close
-          </button>
+          </ActionButton>
         </Modal>
       )}
     </>

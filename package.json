@@ -22,7 +22,10 @@
     "nodemailer": "^10.6.5",
     "pg": "^8.13.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "@mui/material": "^7.3.0",
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.0"
   },
   "overrides": {
     "ethers": {

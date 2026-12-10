@@ -1,0 +1,3 @@
+export function BrandMark(){return <img className="gb-mark" src="/brand/mark.webp" alt="" width={143} height={118}/> }
+export function Brand(){return <span className="gb-brand"><img className="gb-logo" src="/brand/wordmark.webp" alt="globalbusiness.work — Ideas without borders" width={529} height={221}/></span>}
+export function RewardBadge({value}){return value?<span className="gb-reward"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M8 3h8v7a4 4 0 0 1-8 0V3ZM8 5H4v3a4 4 0 0 0 4 4m8-7h4v3a4 4 0 0 1-4 4m-4 2v5m-4 2h8"/></svg><span>Reward <strong>{value}</strong></span></span>:null}

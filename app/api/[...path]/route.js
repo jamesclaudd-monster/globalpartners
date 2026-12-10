@@ -74,6 +74,12 @@ const isAdmin = (u) =>
 const ranksSQL = `SELECT u.username,e.user_id,b.final_score,b.runtime_ms,b.memory_kb,b.created_at,b.code,e.publish_consent FROM entries e JOIN users u ON u.id=e.user_id LEFT JOIN LATERAL (SELECT final_score,runtime_ms,memory_kb,created_at,code FROM submissions WHERE contest_id=e.contest_id AND user_id=e.user_id AND kind='submit' AND evaluation_mode='open' AND status='complete' AND reviewed_at IS NOT NULL ORDER BY final_score DESC,created_at ASC,id ASC LIMIT 1) b ON true WHERE e.contest_id=$1 ORDER BY b.final_score DESC NULLS LAST,b.created_at ASC NULLS LAST,e.joined_at ASC,u.username ASC`;
 async function adminDispatch(path, post, b, u, sessionBinding) {
   if (!isAdmin(u)) fail("Administrator access required.", 403);
+  if (path === "admin/activity" && !post) {
+    const {rows: rooms}=await q(`SELECT id,title,CASE WHEN (${ENDED}) THEN 'Ended' WHEN paused_at IS NOT NULL THEN 'Paused' WHEN (${ACTIVE}) THEN 'Open' ELSE 'Scheduled' END AS status FROM contests WHERE archived_at IS NULL`);
+    const {rows: reviews}=await q(`SELECT s.id,s.contest_id,c.title,u.username,s.created_at FROM submissions s JOIN contests c ON c.id=s.contest_id JOIN users u ON u.id=s.user_id WHERE s.kind='submit' AND s.evaluation_mode='open' AND s.status='complete' AND s.reviewed_at IS NULL AND c.archived_at IS NULL ORDER BY s.created_at DESC`);
+    return reply({rooms,reviews,account:u.id});
+  }
+
   if (path === "admin/payment-settings/unlock" && post) {
     await limit("payment-unlock-admin:" + u.id, 8, 900);
     await limit("payment-unlock-global", 40, 900);

@@ -1,3 +1,4 @@
 import './style.css';
-export const metadata={title:'GlobalPartners',description:'Blockchain engineering challenges and research benchmarks.'};
-export default function RootLayout({children}){return <html lang="en"><body>{children}</body></html>}
+import {MaterialProvider} from './components/MaterialUI.js';
+export const metadata={title:'GlobalBusiness',description:'Independent talent arena for professional challenges.'};
+export default function RootLayout({children}){return <html lang="en"><body><MaterialProvider>{children}</MaterialProvider></body></html>}
