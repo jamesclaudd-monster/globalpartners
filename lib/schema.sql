@@ -104,3 +104,12 @@ CREATE INDEX IF NOT EXISTS entry_payments_manual_amount_lookup ON entry_payments
 
 -- Hide removed rooms while retaining payment history.
 ALTER TABLE contests ADD COLUMN IF NOT EXISTS archived_at timestamptz;
+
+ALTER TABLE contests ADD COLUMN IF NOT EXISTS reward_label text NOT NULL DEFAULT '' CHECK (char_length(reward_label) <= 100);
+
+-- Password recovery uses codes separate from signup verification.
+CREATE TABLE IF NOT EXISTS password_reset_codes (
+ user_id uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+ code_hash text NOT NULL, expires_at timestamptz NOT NULL,
+ attempts integer NOT NULL DEFAULT 0
+);

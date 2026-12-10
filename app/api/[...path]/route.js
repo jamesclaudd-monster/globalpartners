@@ -46,6 +46,11 @@ function fail(message, status = 400) {
 function str(v, n) {
   return typeof v === "string" && v.length <= n ? v : "";
 }
+function rewardLabel(v) {
+  if (v === undefined) return "";
+  if (typeof v !== "string" || v.length > 100 || /[\r\n]/.test(v)) fail("Reward must be a single line of up to 100 characters.");
+  return v.trim();
+}
 const one = async (sql, args) => (await q(sql, args)).rows[0];
 const emailOK = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
 async function user(req) {
@@ -180,7 +185,7 @@ async function adminDispatch(path, post, b, u, sessionBinding) {
       fail("Paid rooms require clear fee, cancellation and refund terms.");
     const id = randomUUID();
     await q(
-      `INSERT INTO contests(id,network,title,starts_at,ends_at,max_participants,requirements,starter_code,benchmark_input,payment_options,payment_terms) VALUES($1,'GENERAL',$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10)`,
+      `INSERT INTO contests(id,network,title,starts_at,ends_at,max_participants,requirements,starter_code,benchmark_input,payment_options,payment_terms,reward_label) VALUES($1,'GENERAL',$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10,$11)`,
       [
         id,
         title,
@@ -192,6 +197,7 @@ async function adminDispatch(path, post, b, u, sessionBinding) {
         b.benchmark_input,
         JSON.stringify(options),
         terms,
+        rewardLabel(b.reward_label),
       ],
     );
     return reply({ id }, 201);
@@ -292,8 +298,8 @@ async function adminDispatch(path, post, b, u, sessionBinding) {
       )
         fail("Invalid contest configuration.");
       await c.query(
-        "UPDATE contests SET title=$2,requirements=$3,starter_code=$4,benchmark_input=$5 WHERE id=$1",
-        [id, title, requirements, b.starter_code, b.benchmark_input],
+        "UPDATE contests SET title=$2,requirements=$3,starter_code=$4,benchmark_input=$5,reward_label=$6 WHERE id=$1",
+        [id, title, requirements, b.starter_code, b.benchmark_input, b.reward_label === undefined ? contest.reward_label : rewardLabel(b.reward_label)],
       );
       return reply({ ok: true });
     }
@@ -483,6 +489,50 @@ async function dispatch(req, path) {
     if (!result) fail("Invalid or expired code. Request another code.");
     return reply({ message: "Email verified. You can sign in." });
   }
+  if (path === "password-reset/request" && post) {
+    const email = str(b.email, 254).trim().toLowerCase();
+    if (!emailOK(email)) fail("Enter a valid email.");
+    await limit("reset-request-ip:" + ip, 10, 3600);
+    await limit("reset-request-email:" + digest(email), 3, 600);
+    const u = await one("SELECT id,email FROM users WHERE lower(email)=$1 AND verified", [email]);
+    if (u) {
+      const code = otp();
+      const hash = otpHash("password-reset:" + u.id, code);
+      await q(`INSERT INTO password_reset_codes(user_id,code_hash,expires_at) VALUES($1,$2,now()+interval '10 minutes') ON CONFLICT(user_id) DO UPDATE SET code_hash=EXCLUDED.code_hash,expires_at=EXCLUDED.expires_at,attempts=0`, [u.id,hash]);
+      try {
+        await sendMail({to:u.email,subject:"Your GlobalBusiness password reset code",text:`Your password reset code is ${code}. It expires in 10 minutes. If you did not request it, ignore this email. Never share your code.`});
+      } catch (e) {
+        await q("DELETE FROM password_reset_codes WHERE user_id=$1 AND code_hash=$2", [u.id,hash]);
+        console.error("Password reset delivery failed", e.code || "SMTP error");
+      }
+    }
+    return reply({message:"If a verified account exists, a reset code has been sent. Check your inbox and spam folder."});
+  }
+  if (path === "password-reset/confirm" && post) {
+    const email = str(b.email,254).trim().toLowerCase(), code = str(b.code,6), password = str(b.password,128);
+    if (!emailOK(email) || !/^\d{6}$/.test(code) || password.length < 10 || password !== b.confirmPassword)
+      fail("Enter a valid email, six-digit code and matching passwords of 10–128 characters.");
+    await limit("reset-confirm-ip:" + ip,30,600);
+    await limit("reset-confirm-email:" + digest(email),10,600);
+    const result = await tx(async c => {
+      const {rows:[u]} = await c.query("SELECT id FROM users WHERE lower(email)=$1 AND verified FOR UPDATE",[email]);
+      if (!u) return false;
+      const {rows:[r]} = await c.query("SELECT * FROM password_reset_codes WHERE user_id=$1 FOR UPDATE",[u.id]);
+      if (!r || r.attempts >= 5 || new Date(r.expires_at) <= new Date()) return false;
+      if (otpHash("password-reset:" + u.id,code) !== r.code_hash) {
+        await c.query("UPDATE password_reset_codes SET attempts=attempts+1 WHERE user_id=$1",[u.id]);
+        return false;
+      }
+      await c.query("UPDATE users SET password_hash=$2 WHERE id=$1",[u.id,await hashPassword(password)]);
+      await c.query("DELETE FROM password_reset_codes WHERE user_id=$1",[u.id]);
+      await c.query("DELETE FROM sessions WHERE user_id=$1",[u.id]);
+      return true;
+    });
+    if (!result) fail("Invalid or expired reset code. Request another code.");
+    const response = reply({message:"Password updated. Sign in with your new password."});
+    response.cookies.delete("gp_session");
+    return response;
+  }
   if (path === "signin" && post) {
     const username = str(b.username, 32).trim().toLowerCase(),
       password = str(b.password, 128);
@@ -570,7 +620,7 @@ async function dispatch(req, path) {
     );
   if (path === "contests" && !post) {
     const { rows } = await q(
-      `SELECT c.id,c.title,c.starts_at,c.ends_at,c.paused_at,c.closed_at,c.finalized_at,c.max_participants,c.payment_options,c.payment_terms,(${ACTIVE}) active,(${ENDED}) ended,EXISTS(SELECT 1 FROM entries WHERE contest_id=c.id AND user_id=$1) joined,(SELECT count(*)::int FROM entries WHERE contest_id=c.id) joined_count,(SELECT count(*)::int FROM entry_payments WHERE contest_id=c.id AND status='pending' AND expires_at>now()) reserved_count,EXISTS(SELECT 1 FROM entry_payments WHERE contest_id=c.id AND user_id=$1 AND (tx_hash IS NOT NULL OR authorized_at IS NOT NULL OR status='needs_review' OR expires_at>now())) has_payment FROM contests c WHERE c.archived_at IS NULL ORDER BY c.starts_at DESC LIMIT 100`,
+      `SELECT c.id,c.title,c.reward_label,c.starts_at,c.ends_at,c.paused_at,c.closed_at,c.finalized_at,c.max_participants,c.payment_options,c.payment_terms,(${ACTIVE}) active,(${ENDED}) ended,EXISTS(SELECT 1 FROM entries WHERE contest_id=c.id AND user_id=$1) joined,(SELECT count(*)::int FROM entries WHERE contest_id=c.id) joined_count,(SELECT count(*)::int FROM entry_payments WHERE contest_id=c.id AND status='pending' AND expires_at>now()) reserved_count,EXISTS(SELECT 1 FROM entry_payments WHERE contest_id=c.id AND user_id=$1 AND (tx_hash IS NOT NULL OR authorized_at IS NOT NULL OR status='needs_review' OR expires_at>now())) has_payment FROM contests c WHERE c.archived_at IS NULL ORDER BY c.starts_at DESC LIMIT 100`,
       [u.id],
     );
     return reply({

@@ -61,6 +61,7 @@ export default function Home() {
       code: "",
     }),
     [msg, setMsg] = useState(""),
+    [confirmPassword, setConfirmPassword] = useState(""),
     [busy, setBusy] = useState(false),
     [contests, setContests] = useState([]),
     [room, setRoom] = useState(null),
@@ -176,6 +177,15 @@ export default function Home() {
     setBusy(true);
     setMsg("");
     try {
+      if (mode === "forgot" || mode === "reset") {
+        if (mode === "reset" && form.password !== confirmPassword) throw new Error("Passwords do not match.");
+        const r = await api(mode === "forgot" ? "password-reset/request" : "password-reset/confirm", {email:form.email, ...(mode === "reset" ? {code:form.code,password:form.password,confirmPassword} : {})});
+        setMode(mode === "forgot" ? "reset" : "signin");
+        setForm(prev => ({...prev,password:"",code:""}));
+        setConfirmPassword("");
+        setMsg(r.message);
+        return;
+      }
       const r = await api(
         mode,
         mode === "signup"
@@ -493,10 +503,10 @@ export default function Home() {
                 ? "Join the arena"
                 : mode === "verify"
                   ? "Verify your email"
-                  : "Welcome back"}
+                  : mode === "forgot" ? "Forgot password?" : mode === "reset" ? "Reset your password" : "Welcome back"}
             </h1>
             <form onSubmit={auth}>
-              {mode !== "verify" && (
+              {(mode === "signin" || mode === "signup") && (
                 <label>
                   Username
                   <input
@@ -520,20 +530,24 @@ export default function Home() {
                   />
                 </label>
               )}
-              {mode !== "verify" ? (
+              {(mode === "signin" || mode === "signup" || mode === "reset") && (
                 <label>
                   Password
                   <input
                     type="password"
                     required
                     autoComplete={
-                      mode === "signup" ? "new-password" : "current-password"
+                      mode === "signin" ? "current-password" : "new-password"
                     }
+                    minLength={mode === "signin" ? undefined : 10}
+                    maxLength={128}
                     value={form.password}
                     onChange={(e) => setField("password", e.target.value)}
                   />
                 </label>
-              ) : (
+              )}
+              {mode === "reset" && <label>Confirm new password<input type="password" autoComplete="new-password" required minLength={10} maxLength={128} value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)}/></label>}
+              {(mode === "verify" || mode === "reset") && (
                 <label>
                   Verification code
                   <input
@@ -552,13 +566,17 @@ export default function Home() {
                   ? "Create account"
                   : mode === "verify"
                     ? "Verify email"
-                    : "Sign in"}
+                    : mode === "forgot" ? "Send reset code" : mode === "reset" ? "Reset password" : "Sign in"}
               </ActionButton>
             </form>
             <div className="actions">
+              {mode === "signin" && <ActionButton type="button" className="ghost" disabled={busy} onClick={()=>{setMode("forgot");setForm(prev=>({...prev,password:"",code:""}));setConfirmPassword("");setMsg("");}}>Forgot password?</ActionButton>}
+              {mode === "reset" && <ActionButton type="button" className="ghost" disabled={busy} onClick={()=>{setMode("forgot");setForm(prev=>({...prev,password:"",code:""}));setConfirmPassword("");setMsg("");}}>Request another code</ActionButton>}
               <ActionButton
                 className="ghost"
+                disabled={busy}
                 onClick={() => {
+                  setForm(prev=>({...prev,password:"",code:""}));setConfirmPassword("");
                   setMode(mode === "signin" ? "signup" : "signin");
                   setMsg("");
                 }}
@@ -569,11 +587,11 @@ export default function Home() {
                 <ActionButton className="ghost" disabled={busy} onClick={resend}>
                   Resend code
                 </ActionButton>
-              ) : (
+              ) : (mode === "signin" || mode === "signup") ? (
                 <ActionButton className="ghost" onClick={() => setMode("verify")}>
                   Verify account
                 </ActionButton>
-              )}
+              ) : null}
             </div>
           </Surface>
         ) : view === "dashboard" ? (
